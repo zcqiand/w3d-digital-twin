@@ -4,7 +4,8 @@
 // 判定只看序号不看错误类型：fetch reject（含 abort）与真断链在错误层不可区分，
 // catch 后靠错误形状判「是不是自己取消」是禁止姿势，序号是唯一真相（案例二 M3 同禁）。
 // startPolling 双保险：①世代序号守卫（晚到旧响应丢弃）②tick 回退守卫
-// （新 tick ≤ 已应用 tick 即丢——同 tick 重复响应幂等，下游告警自动推镜不重复触发）。
+// （同 tick 重复响应幂等丢弃；tick 回高→0 视为服务端重启走 resync 重置基线并落地——
+// tick 真源=simulator bootAt，部署重启后归零重计数，下游告警自动推镜不重复触发）。
 // 纯逻辑零 DOM 零三方依赖：fake timers 可测；fetch/apply 由调用方注入（编排归 main.ts）。
 
 import type { TickState } from '../api/twinClient.js';
@@ -57,8 +58,18 @@ export function startPolling(
     void fetch()
       .then((state) => {
         if (stopped || !guard.isCurrent(gen)) return; // 双保险①世代序号：晚到旧响应丢弃
-        // 双保险②tick 回退：新 tick ≤ 已应用 tick 即丢（同 tick 重复响应幂等）
-        if (lastAppliedTick !== null && state.tick <= lastAppliedTick) return;
+        if (lastAppliedTick !== null) {
+          if (state.tick === lastAppliedTick) return; // 双保险②a同 tick 重复响应：幂等丢弃
+          if (state.tick < lastAppliedTick) {
+            // 双保险②b服务端重启恢复：tick 真源=simulator bootAt（容器创建时刻），
+            // 部署重启后 bootAt 重置、tick 从 0 重计数——世代守卫只管本会话晚到响应，
+            // 拦不住重启归零；视作 resync：重置基线并落地（否则已打开页面永久静默
+            // 丢弃后续全部响应=面板冻结无提示，opus 终审 Important 实锤）
+            lastAppliedTick = state.tick;
+            apply(state);
+            return;
+          }
+        }
         lastAppliedTick = state.tick;
         apply(state);
       })

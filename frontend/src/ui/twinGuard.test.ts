@@ -2,8 +2,10 @@
 // ②轮询乱序：慢响应 A(t1) 晚于快响应 B(t2) 到达 → 最终只应用 B、A 丢弃
 // （世代序号 + tick 回退双保险——本场景两道守卫同时命中，落点一致）；
 // ③tick 回退隔离：同世代响应 tick 不增即丢——同 tick 重复响应幂等，
-// 下游「已聚焦集合」不重复推镜断言；④stop 后计时器不再发轮、在途响应不落地；
-// ⑤fetch 失败经 onError 上报且轮询不停（下一周期照常发起）。
+// 下游「已聚焦集合」不重复推镜断言；④服务端重启恢复：api 容器重启 bootAt 重置、
+// tick 从高回 0 → resync 落地重建基线（终审 Important：旧守卫永久静默丢弃=面板冻结）；
+// ⑤stop 后计时器不再发轮、在途响应不落地；
+// ⑥fetch 失败经 onError 上报且轮询不停（下一周期照常发起）。
 // fake timers 驱动 interval；fetch 用受控 deferred 桩（不碰真网络、不碰 DOM）。
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -87,7 +89,7 @@ describe('startPolling 世代+tick 双保险', () => {
     handle.stop();
   });
 
-  it('③ tick 回退隔离：同世代响应 tick 不增即丢——同 tick 重复响应不重复推镜（已聚焦集合断言）', async () => {
+  it('③ 同 tick 重复响应幂等丢弃不重复推镜；重启 resync 重放亦不重复推镜（已聚焦集合断言）', async () => {
     const { fetch, pending } = createDeferredFetch();
     const applied: number[] = [];
     const focused = new Set<string>();
@@ -113,16 +115,35 @@ describe('startPolling 世代+tick 双保险', () => {
     pending[1]!.resolve(makeState(2)); // 同 tick 重复响应
     await flush();
     await vi.advanceTimersByTimeAsync(2000);
-    pending[2]!.resolve(makeState(1)); // tick 回退
+    pending[2]!.resolve(makeState(0)); // 服务端重启 resync（tick 回高→0 落地）
     await flush();
 
-    expect(applied).toEqual([2]); // 后两轮全被 tick 回退守卫丢弃
-    expect(pushes).toEqual(['st-01']); // 推镜恰好一次（幂等纪律）
+    expect(applied).toEqual([2, 0]); // 同 tick 幂等丢弃；resync 落地（评审裁定 < 即重启恢复）
+    expect(pushes).toEqual(['st-01']); // 两种重复路径都只推镜一次（幂等纪律）
     expect(focused.size).toBe(1);
     handle.stop();
   });
 
-  it('④ stop 后计时器不再发轮、在途响应不落地', async () => {
+  it('④ 服务端重启恢复：tick 从高回 0（bootAt 重置重计数）→ resync 落地重建基线，后续新 tick 照常应用', async () => {
+    const { fetch, pending } = createDeferredFetch();
+    const applied: number[] = [];
+    const handle = startPolling(fetch, (s) => applied.push(s.tick), 2000);
+
+    pending[0]!.resolve(makeState(66)); // 高位基线（部署重启前，已应用几百 tick 的页面常态）
+    await flush();
+    await vi.advanceTimersByTimeAsync(2000);
+    pending[1]!.resolve(makeState(0)); // api 容器重启：bootAt 重置，tick 归零重计数
+    await flush();
+    expect(applied).toEqual([66, 0]); // resync 落地（旧守卫会永久静默丢弃→面板冻结无提示）
+
+    await vi.advanceTimersByTimeAsync(2000);
+    pending[2]!.resolve(makeState(1)); // 重启后新 tick 照常推进
+    await flush();
+    expect(applied).toEqual([66, 0, 1]);
+    handle.stop();
+  });
+
+  it('⑤ stop 后计时器不再发轮、在途响应不落地', async () => {
     const { fetch, pending } = createDeferredFetch();
     const applied: number[] = [];
     const handle = startPolling(fetch, (s) => applied.push(s.tick), 2000);
@@ -136,7 +157,7 @@ describe('startPolling 世代+tick 双保险', () => {
     expect(applied).toEqual([]); // stop 后一律丢弃
   });
 
-  it('⑤ fetch 失败经 onError 上报且轮询不停（下一周期照常发起）', async () => {
+  it('⑥ fetch 失败经 onError 上报且轮询不停（下一周期照常发起）', async () => {
     const { fetch, pending } = createDeferredFetch();
     const errors: unknown[] = [];
     const handle = startPolling(fetch, () => {}, 2000, (err) => errors.push(err));
