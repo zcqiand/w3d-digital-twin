@@ -1,5 +1,6 @@
 # 防本地脏 context 进镜像（opus 终审顺手件）：依赖/构建产物/过程件不入 build context
-node_modules/
+# （**/node_modules：裸 node_modules/ 只匹配 context 根，盖不住 frontend/backend 嵌套层）
+**/node_modules
 _work/
 dist/
 frontend/dist/
