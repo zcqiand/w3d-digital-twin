@@ -7,8 +7,28 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <!-- 3D 场景挂载点：renderer 的 domElement 会被追加到这里（面板/锚点随任务批次补挂） -->
-    <div id="app"></div>
+    <!-- 骨架区（Task 9）：左侧栏（告警列表/状态行/FPS/总览按钮）+ 右侧 3D 容器。
+         data-fn 锚是面板与测试的交互契约，勿改字符串：
+         twin-alerts / twin-status / twin-fps / twin-overview / twin-scene
+         （twin-boot 三件=整页错误态覆盖层，boot 失败可重试）。 -->
+    <div id="app">
+      <aside class="twin-sidebar">
+        <h1 class="twin-title">轻量数字孪生台</h1>
+        <div class="twin-toolbar">
+          <button type="button" class="twin-overview" data-fn="twin-overview">总览全景</button>
+        </div>
+        <p class="twin-status" data-fn="twin-status">初始化中…</p>
+        <p class="twin-fps" data-fn="twin-fps">-- FPS</p>
+        <h2 class="twin-section-title">告警工位</h2>
+        <div class="twin-alerts" data-fn="twin-alerts"></div>
+      </aside>
+      <!-- 3D 场景挂载点：renderer 的 domElement 由 main.ts 追加到这里 -->
+      <div class="twin-scene" data-fn="twin-scene"></div>
+    </div>
+    <div class="twin-boot" data-fn="twin-boot" hidden>
+      <p class="twin-boot-message" data-fn="twin-boot-message"></p>
+      <button type="button" class="twin-boot-retry" data-fn="twin-boot-retry">重试</button>
+    </div>
     <!-- type="module" 是 Vite HMR 的前提，普通 script 标签不走模块热更链路 -->
     <script type="module" src="/src/main.ts"></script>
   </body>

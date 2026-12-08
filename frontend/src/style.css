@@ -1,4 +1,6 @@
-/* 全屏画布：场景渲染占满视口，无滚动条（完整面板样式随任务批次落） */
+/* 布局面（Task 9）：左面板（300px 侧栏）+ 右 3D 场景撑满余宽，整页无滚动条。
+   色面沿用画布底色 #14141f 深色系；告警红/黄对位 twin.json stateColors
+   （alarm #c62828 系 / warn #f9a825 系——面板呈现面取同族亮色，色值真源仍在 twin.json）。 */
 html,
 body {
   margin: 0;
@@ -10,8 +12,184 @@ body {
 }
 
 #app {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
   width: 100%;
   height: 100%;
   color: #dfe3ea;
   font-family: system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+
+/* ---- 左侧栏 ---- */
+.twin-sidebar {
+  padding: 16px;
+  background-color: #191926;
+  border-right: 1px solid #2a2a3d;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.twin-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.twin-toolbar {
+  margin-bottom: 12px;
+}
+
+.twin-overview {
+  padding: 6px 14px;
+  border: 1px solid #3a3a55;
+  border-radius: 6px;
+  background-color: #23233a;
+  color: #dfe3ea;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.twin-overview:hover {
+  background-color: #2d2d4a;
+}
+
+.twin-status {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: #8fa0b8;
+}
+
+.twin-status.is-error {
+  color: #ef5350;
+}
+
+.twin-fps {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #6f7f96;
+  font-variant-numeric: tabular-nums;
+}
+
+.twin-section-title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8fa0b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ---- 告警列表 ---- */
+.twin-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.twin-alert-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #2a2a3d;
+  border-left-width: 3px;
+  border-radius: 6px;
+  background-color: #1f1f30;
+  color: #dfe3ea;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.twin-alert-row:hover {
+  background-color: #262640;
+}
+
+.twin-alert-row.is-alarm {
+  border-left-color: #c62828;
+}
+
+.twin-alert-row.is-warn {
+  border-left-color: #f9a825;
+}
+
+.twin-alert-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.twin-alert-badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.is-alarm .twin-alert-badge {
+  background-color: #c62828;
+  color: #fff;
+}
+
+.is-warn .twin-alert-badge {
+  background-color: #f9a825;
+  color: #14141f;
+}
+
+.twin-alerts-empty {
+  margin: 0;
+  font-size: 13px;
+  color: #6f7f96;
+}
+
+/* ---- 3D 场景区 ---- */
+.twin-scene {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.twin-scene canvas {
+  display: block;
+}
+
+/* ---- boot 错误覆盖层（整页错误态可重试） ---- */
+.twin-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: #14141f;
+  color: #dfe3ea;
+}
+
+.twin-boot[hidden] {
+  display: none;
+}
+
+.twin-boot-message {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14px;
+  color: #ef5350;
+  word-break: break-word;
+}
+
+.twin-boot-retry {
+  padding: 8px 24px;
+  border: 1px solid #3a3a55;
+  border-radius: 6px;
+  background-color: #23233a;
+  color: #dfe3ea;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.twin-boot-retry:hover {
+  background-color: #2d2d4a;
 }
