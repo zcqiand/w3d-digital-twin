@@ -1,0 +1,121 @@
+name: CI
+
+# w3d-digital-twin（书配套仓：W3D 轻量数字孪生台——Three.js 前端 + Fastify 模拟 API）
+#
+# test job：Node 24 双面（backend vitest + tsc --noEmit；frontend vitest + tsc + vite build）。
+# 本仓 root workspaces 单锁（仓根 package-lock.json）——npm ci 在仓根一次装，
+# 各面经 -w 过滤跑命令（区别于 asset-qc 的 per-package 锁两次 npm ci）。
+# 本仓无 Python——harness-textrpg 的 pytest 段在此不适用。
+# deploy job 是 agent 家族部署链（docs/families/agent.md，w3d 段裁定 5317/5417）：
+# tag push → 双镜像
+# zcqiand/w3d-digital-twin-api + zcqiand/w3d-digital-twin-web（latest + tag 双份）
+# → VPS deploy/w3d-digital-twin.sh：env-file 自举/补键（仅 APP_PORT=5417 单键——
+# 无 LLM 四键，本仓无 AI 面）+ 渲染 vhost（wtwin.xiangru.uk，cert 归一化 sed
+# 规则排在 <domain> 之前——家族纪律）+ 起双容器 + /api/health 与 web / 各探 120s。
+# 无数据卷（孪生权威数据 twin.json 已烘焙进 api 镜像）。
+# Secrets 5 件：DOCKER_USERNAME / DOCKER_PASSWORD / VPS_HOST / VPS_USER /
+# VPS_SSH_KEY（无 LLM_API_KEY——区别于 asset-qc 的 6 件）。
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Tests (backend vitest+tsc / frontend vitest+tsc+vite)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies (root workspaces，npm ci，npm 走 npmmirror)
+        run: npm ci --registry=https://registry.npmmirror.com --no-audit --no-fund
+
+      - name: Run backend vitest
+        run: npm test -w backend
+
+      - name: Backend typecheck (tsc --noEmit，类型错误即红)
+        run: npm run typecheck -w backend
+
+      - name: Run frontend vitest
+        run: npm test -w frontend
+
+      - name: Build (tsc + vite，类型错误即红)
+        run: npm run build -w frontend
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [test]
+    if: startsWith(github.ref, 'refs/tags/')
+    concurrency:
+      group: deploy-${{ github.event.repository.name }}-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}-api:latest
+            ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}-api:${{ github.ref_name }}
+
+      - name: Build and push Web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}-web:latest
+            ${{ secrets.DOCKER_USERNAME }}/${{ github.event.repository.name }}-web:${{ github.ref_name }}
+
+      - name: Pull images and restart containers on VPS
+        uses: appleboy/ssh-action@v1
+        # appleboy/ssh-action@v1 的 ${{ secrets.* }} 不会自动进 SSH 远端 shell;
+        # step env 注入 Actions env, with.envs 列出要转发的名字（逗号分隔）。
+        # 仅 NGINX_DOMAIN / NGINX_CERT_BASENAME 两件可选 vhost 变量（缺省走脚本
+        # 内置值）——本仓无 LLM_API_KEY 转发（无 AI 面，区别于 asset-qc）。
+        env:
+          NGINX_DOMAIN: ${{ vars.NGINX_DOMAIN }}
+          NGINX_CERT_BASENAME: ${{ vars.NGINX_CERT_BASENAME }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: NGINX_DOMAIN,NGINX_CERT_BASENAME
+          script: |
+            # 自举: 首次部署无 /home/deploy/<repo>/ 时自动建 + 拉 deploy 脚本
+            set -e
+            REPO="${{ github.event.repository.name }}"
+            DEPLOY_DIR="/home/deploy/$REPO"
+            mkdir -p "$DEPLOY_DIR"
+            cd "$DEPLOY_DIR"
+            # 总是重拉最新 deploy 脚本（脚本 bug fix 立即生效）；nginx 模板由脚本自拉
+            curl -fsSL "https://raw.githubusercontent.com/zcqiand/${REPO}/refs/heads/main/deploy/${REPO}.sh" -o "$REPO.sh"
+            chmod +x "$REPO.sh"
+            sh "$REPO.sh" "${{ secrets.DOCKER_USERNAME }}" "${{ secrets.DOCKER_PASSWORD }}" "${{ github.ref_name }}"
+            # 家族探活契约：/api/health {"ok":true,"mode":"digital-twin"} + web / 200
+            # （deploy 脚本内已 wget 探 120s，此处再显式断言一次）
+            curl -fsS http://127.0.0.1:5417/api/health | grep -q '"ok":true'
+            curl -fsS http://127.0.0.1:5317/ >/dev/null
