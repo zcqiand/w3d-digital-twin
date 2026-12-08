@@ -1,0 +1,41 @@
+{
+  "source": "xr-know-023 书四 ch28 轻量数字孪生台",
+  "sim": {
+    "seed": 20428,
+    "tickMs": 2000,
+    "basis": "ch28 §模拟器：确定性种子与 2s 节拍（随机数单源）"
+  },
+  "stations": [
+    { "id": "st-01", "name": "工位01-贴片", "position": { "x": -6, "z": -4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-02", "name": "工位02-焊接", "position": { "x": -2, "z": -4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-03", "name": "工位03-检测", "position": { "x": 2, "z": -4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-04", "name": "工位04-返修", "position": { "x": 6, "z": -4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-05", "name": "工位05-组装", "position": { "x": -6, "z": 4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-06", "name": "工位06-老化", "position": { "x": -2, "z": 4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-07", "name": "工位07-测试", "position": { "x": 2, "z": 4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" },
+    { "id": "st-08", "name": "工位08-总装", "position": { "x": 6, "z": 4 }, "basis": "ch28 §产线布局：4×2 网格（x∈{-6,-2,2,6}，z∈{-4,4}）" }
+  ],
+  "stateColors": {
+    "running": "#2e7d32",
+    "idle": "#9e9e9e",
+    "warn": "#f9a825",
+    "alarm": "#c62828",
+    "basis": "ch28 §状态四色表：running/idle/warn/alarm 封闭集"
+  },
+  "grading": {
+    "idleUnder": 20,
+    "warn": { "loadOver": 80, "tempOver": 70 },
+    "alarm": { "loadOver": 95, "tempOver": 85 },
+    "basis": "ch28 §分级阈值：idleUnder/warn/alarm（序约束 idleUnder < warn.loadOver）"
+  },
+  "fx": {
+    "scanSpeed": 1.0,
+    "edgeBoost": 1.2,
+    "bloom": { "strength": 0.9, "radius": 0.4, "threshold": 0.85 },
+    "basis": "ch28 §特效参数：扫描线速度/描边增益/bloom 三键"
+  },
+  "camera": {
+    "padding": 1.4,
+    "basis": "ch28 §取景：padding>1（1=贴脸无留白，不合法）"
+  }
+}
