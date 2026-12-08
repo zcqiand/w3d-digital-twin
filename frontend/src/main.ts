@@ -18,7 +18,7 @@ import { buildStations } from './scene/sceneBuilder.js';
 import type { StationRig } from './scene/sceneBuilder.js';
 import { CameraRig } from './render/cameraRig.js';
 import { createComposer } from './render/composer.js';
-import { applyGrade, makeEdgeHighlightMaterial, tickTime } from './render/fx.js';
+import { applyGrade, clearGrade, makeEdgeHighlightMaterial, tickTime } from './render/fx.js';
 import { startPolling } from './ui/twinGuard.js';
 import { createFpsMeter, createTwinPanel } from './ui/twinPanel.js';
 import type { TwinPanel } from './ui/twinPanel.js';
@@ -182,7 +182,9 @@ async function startSession(): Promise<TwinSession> {
         if (!alertedIds.has(id)) {
           const mat = materials.get(id);
           if (mat !== undefined) {
-            mat.uniforms.uEdgeBoost!.value = 0;
+            // 清警须全回落（clearGrade）：scan 项 uEdgeColor*scan*SCAN_TINT 不受 boost
+            // 门控，只清 boost 会残留警色扫描带——面板已清、3D 还在闪=两面说谎
+            clearGrade(mat, scenario.fx, scenario.stateColors);
           }
           litStations.delete(id);
         }

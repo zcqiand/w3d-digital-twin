@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { FxParams, GradeableMaterial, GradeStateColors } from './fx.js';
-import { applyGrade, GRADE_BOOST_FACTOR, tickTime } from './fx.js';
+import { applyGrade, clearGrade, GRADE_BOOST_FACTOR, tickTime } from './fx.js';
 import { assertChainOrder } from './composer.js';
 
 /** fx 值表 fixture=backend twin.json 镜像（edgeBoost 1.2 / bloom 三键） */
@@ -115,5 +115,25 @@ describe('tickTime 扫描时钟', () => {
     expect(t1).toBeCloseTo(0.5, 10);
     expect(t2).toBeCloseTo(0.75, 10);
     expect(t2).toBeGreaterThan(t1);
+  });
+});
+
+describe('clearGrade 清警回落（T9 评审 Important 修复）', () => {
+  it('⑤ 点亮后清警：uEdgeColor 归 idle 色（scan 项不受 boost 门控，只清 boost 会残留警色扫描带）+ uEdgeBoost=0 + uScanSpeed 不变量保持', () => {
+    const { mat, edgeCaptured } = makeMockMaterial();
+    applyGrade(mat, 'alarm', FX, STATE_COLORS);
+    expect(edgeCaptured.hex).toBe(STATE_COLORS.alarm); // 先确证点亮
+    clearGrade(mat, FX, STATE_COLORS);
+    expect(edgeCaptured.hex).toBe(STATE_COLORS.idle); // 警色残留清零（面板/3D 两面一致）
+    expect(mat.uniforms.uEdgeBoost?.value).toBe(0);
+    expect(mat.uniforms.uScanSpeed?.value).toBe(FX.scanSpeed);
+  });
+
+  it('⑤b warn 清警同形状：uEdgeColor 归 idle（warn/alarm 两级清警同路径）', () => {
+    const { mat, edgeCaptured } = makeMockMaterial();
+    applyGrade(mat, 'warn', FX, STATE_COLORS);
+    clearGrade(mat, FX, STATE_COLORS);
+    expect(edgeCaptured.hex).toBe(STATE_COLORS.idle);
+    expect(mat.uniforms.uEdgeBoost?.value).toBe(0);
   });
 });

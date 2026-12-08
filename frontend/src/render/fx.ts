@@ -19,6 +19,9 @@ export type AlertGrade = 'warn' | 'alarm';
 /** 分级色表：只要 warn/alarm 两键（Scenario.stateColors 的子集，传全表也兼容） */
 export type GradeStateColors = Pick<Scenario['stateColors'], AlertGrade>;
 
+/** 清警色表：分级两键 + idle 中性基色（clearGrade 回落锚，传全表也兼容） */
+export type ClearStateColors = Pick<Scenario['stateColors'], AlertGrade | 'idle'>;
+
 /**
  * 分级 boost 内插值表（brief 钉死，非色值面）：warn=暖黄低亮 ×0.6，alarm=红高亮 ×1.0。
  * 入参 fx.edgeBoost 为满档基准（twin.json=1.2）。
@@ -117,6 +120,18 @@ export function applyGrade(
   const edge = requireUniform<ColorSetter>(mat, 'uEdgeColor');
   edge.value.set(stateColors[state]);
   requireUniform<number>(mat, 'uEdgeBoost').value = fx.edgeBoost * GRADE_BOOST_FACTOR[state];
+  requireUniform<number>(mat, 'uScanSpeed').value = fx.scanSpeed;
+}
+
+/**
+ * 清警回落（T9 评审 Important 修复）：uEdgeColor 归中性基色（stateColors.idle）+
+ * uEdgeBoost=0——fragment 的 scan 项 `uEdgeColor * scan * SCAN_TINT` 不受 boost 门控，
+ * 只清 boost 会残留低强度警色扫描带（面板已清、3D 还在闪=两面说谎）；
+ * uScanSpeed 保持 fx 不变量（分级进入材质的唯一通道，与 applyGrade 同锚）。
+ */
+export function clearGrade(mat: GradeableMaterial, fx: FxParams, stateColors: ClearStateColors): void {
+  requireUniform<ColorSetter>(mat, 'uEdgeColor').value.set(stateColors.idle);
+  requireUniform<number>(mat, 'uEdgeBoost').value = 0;
   requireUniform<number>(mat, 'uScanSpeed').value = fx.scanSpeed;
 }
 
