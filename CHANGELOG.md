@@ -6,8 +6,10 @@
 
 ## [Unreleased]
 
+## v0.1.0-20261209（2026-12-09）
+
 本批 = SDD 11 任务实现批次（2026-12-09，书四 ch28 案例仓全量实现收口）；
-首航 tag 后补（版本 heading 照家族先例 tag push 后补推）。
+版本 heading 首航 tag push 后补推（不重打 tag，家族先例）。
 
 ### Added
 
