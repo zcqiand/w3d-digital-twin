@@ -1,5 +1,7 @@
 # w3d-digital-twin 轻量数字孪生台
 
+简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 xr-know-023 书配套案例仓（书四 ch28）：产线轻量数字孪生台——后端 tick 模拟器推数据，
 前端 3D 产线视图实时着色 + 告警联动。
 前端 vanilla TS + Vite + Three.js（ch1 模板底座），后端 Node 22 + Fastify
