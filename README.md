@@ -141,3 +141,17 @@ curl https://wtwin.xiangru.uk/api/health
 数值唯一权威归 `backend/data/twin.json`（代码零二次定义，判定链路零字面量）、
 版本锁定（`version-lock.json` 为仓内真源，精确三段无 `^`/`~`）、npm 一律 npmmirror、
 `APP_PORT` fail-fast 禁兜底（唯一 env 键）、TDD、零伪代码——全量铁律见 `CLAUDE.md`。
+
+## 配套书籍及章节映射
+
+> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
+
+### 书一《Web 3D 资产工程：Three.js × Blender 全链管线》（卷五）
+
+- 书稿定位：xr-know-023，第 28 章正文代码块挂本仓 `source=` 锚点
+- 配套版本：`v0.1.1-20261210`（registry 冻结 tag，代码以此为准）
+
+| 章 | 章题 | 对应源文件 |
+| :--- | :--- | :--- |
+| 28 | 案例四 轻量数字孪生台 | `backend/src/twin/types.ts` + `backend/src/twin/config.ts` + `backend/src/twin/simulator.ts` + `backend/src/routes/twin.ts` + `frontend/src/api/twinClient.ts` + `frontend/src/scene/sceneBuilder.ts` + `frontend/src/scene/colorMap.ts` + `frontend/src/render/cameraRig.ts` + `frontend/src/render/fx.ts` + `frontend/src/render/composer.ts` + `frontend/src/ui/twinGuard.ts` + `frontend/src/ui/twinPanel.ts` + `frontend/src/main.ts` + `frontend/src/style.css` |
+
