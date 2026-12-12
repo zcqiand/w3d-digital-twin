@@ -1,157 +1,147 @@
-# w3d-digital-twin 轻量数字孪生台
+# w3d-digital-twin Lightweight Digital Twin Console
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-xr-know-023 书配套案例仓（书四 ch28）：产线轻量数字孪生台——后端 tick 模拟器推数据，
-前端 3D 产线视图实时着色 + 告警联动。
-前端 vanilla TS + Vite + Three.js（ch1 模板底座），后端 Node 22 + Fastify
-（mulberry32 确定性 tick 模拟器，纯无 AI 面——区别于兄弟仓 asset-qc 的双引擎形状）。
+Companion case repo for the xr-know-023 book (Book 4, ch28): a lightweight production-line digital twin console — the backend tick simulator pushes data,
+the frontend 3D production-line view colors it in real time with alarm linkage.
+Frontend: vanilla TS + Vite + Three.js (ch1 template base). Backend: Node 22 + Fastify
+(mulberry32 deterministic tick simulator, a pure non-AI surface — unlike the dual-engine shape of sibling repo asset-qc).
 
-## 值表
+## Port Values
 
-- 前端：dev vite 5810 / prod web 5317，`https://wtwin.xiangru.uk`
-- 后端：dev api 8810 / prod api 5417（`APP_PORT` 环境变量，fail-fast 必填，唯一 env 键）
-- dev 代理：vite `server.proxy` 把 `/api` 转发到 `http://127.0.0.1:8810`，前端只写同源相对路径
+- Frontend: dev vite 5810 / prod web 5317, `https://wtwin.xiangru.uk`
+- Backend: dev api 8810 / prod api 5417 (`APP_PORT` env var, required, fail-fast; the only env key)
+- dev proxy: the vite `server.proxy` forwards `/api` to `http://127.0.0.1:8810`; the frontend only writes same-origin relative paths
 
-## 三层架构
+## Three-Layer Architecture
 
 ```text
-数据层    backend/  Fastify API + tick 模拟器（mulberry32 确定性分级，纯函数于 (seed, tick)）；
-          数值唯一权威 = backend/data/twin.json（seed/tickMs/工位布局/状态色表/分级阈值/
-          fx 参数/相机 padding 全在此，代码零二次定义，启动期 fail-fast 校验装载）
-视觉层    frontend/src/scene + render
-          程序化工位确定性拼装（sceneBuilder，零随机源）→ 状态四色基色（colorMap）；
-          ch21 §21.1 同构特效：边缘菲涅尔 + 扫描环一套 GLSL，warn/alarm 分级只动
-          uniform（uEdgeColor 读色表 / uEdgeBoost 分级内插）；后处理链
-          RenderPass→UnrealBloomPass→OutputPass 链序运行时断言（ch21 §21.2）；
-          ch7 §7.3 正典五步取景 CameraRig + 阻尼推镜
-交互层    frontend/src/ui + api
-          twinClient（三端点客户端，错误归一）→ twinGuard 轮询双保险
-          （世代序号守卫 + tick 回退守卫，间隔=sim.tickMs=2000）→ twinPanel 2D 面板
-          （告警列表 alarm 在上 warn 在下 / 状态行 / FPS 计 1s 窗口均值 / 总览按钮）；
-          raycast 点选工位聚焦 + 告警行点击复用同聚焦函数 + alarm 首现自动推镜
-          （已聚焦集合防重复，幂等）
+Data layer   backend/  Fastify API + tick simulator (mulberry32 deterministic grading, pure function of (seed, tick));
+             the single numeric authority = backend/data/twin.json (seed/tickMs/station layout/state color table/grading thresholds/
+             fx parameters/camera padding all live here; zero redefinition in code, fail-fast validation at load time)
+Visual layer frontend/src/scene + render
+             procedural station assembly, deterministic (sceneBuilder, zero randomness) → four-state base colors (colorMap);
+             ch21 §21.1 isomorphic effects: edge fresnel + scan ring in one GLSL set; warn/alarm grading only moves
+             uniforms (uEdgeColor reads the color table / uEdgeBoost interpolates within grade); post-processing chain
+             RenderPass→UnrealBloomPass→OutputPass with runtime assertion on chain order (ch21 §21.2);
+             ch7 §7.3 canonical five-step framing CameraRig + damped camera push
+Interaction layer frontend/src/ui + api
+             twinClient (three-endpoint client, normalized errors) → twinGuard polling double insurance
+             (generation-number guard + tick regression guard, interval = sim.tickMs = 2000) → twinPanel 2D panel
+             (alarm list with alarm above and warn below / status line / FPS meter with 1s window average / overview button);
+             raycast station click to focus + alarm-row click reuses the same focus function + automatic camera push on first alarm
+             (focused-set dedup, idempotent)
 ```
 
-## 确定性模拟（数据层契约）
+## Deterministic Simulation (data-layer contract)
 
-- 随机数单源 = mulberry32（纯函数于 `(seed, tick, stationIndex)`，Math.imul 32 位整型
-  跨平台逐位一致）；禁 `Math.random` / `Date.now` 进模拟面（bootAt 墙钟只服务
-  currentTick 换算）。
-- **同 seed 同 tick 必同快照**：metrics 与 state 自洽由模拟器性质钉死（测试在案）。
-- 情节钉 seed=20428：前 201 tick（≈7 分钟）内 warn/alarm 必现（spike 概率喂饱），
-  演示不用等。
-- 分级判定零字面量：阈值全读 `twin.json.grading`（idleUnder=20 / warn loadOver=80
-  tempOver=70 / alarm loadOver=95 tempOver=85）；判定次序钉死
-  alarm > warn > idle（load<idleUnder）> running。
-- 模拟形状参数（漂移周期/尖峰概率与幅度/基线分位）是「builder 实现细节自定面」，
-  落 `simulator.ts` 常量并注释；情节钉不满足时优先调这里，**禁动 twin.json 值表**。
+- Single randomness source = mulberry32 (pure function of `(seed, tick, stationIndex)`, Math.imul 32-bit integer,
+  bit-identical across platforms); `Math.random` / `Date.now` are banned from the simulation surface
+  (the bootAt wall clock only serves the currentTick conversion).
+- **Same seed + same tick always yields the same snapshot**: the self-consistency of metrics and state is pinned by the
+  simulator's nature (covered by tests).
+- Scenario pinned at seed=20428: within the first 201 ticks (about 7 minutes) a warn/alarm must appear (spike probability well fed),
+  so demos require no waiting.
+- Zero literals in grading: thresholds are all read from `twin.json.grading` (idleUnder=20 / warn loadOver=80
+  tempOver=70 / alarm loadOver=95 tempOver=85); the grading order is pinned as
+  alarm > warn > idle (load<idleUnder) > running.
+- Simulation shape parameters (drift period / spike probability and amplitude / baseline quantile) belong to the
+  "builder implementation-detail, self-decided surface"; they live as commented constants in `simulator.ts`.
+  When the pinned scenario is not met, adjust here first — **never touch the twin.json value table**.
 
-## API（错误形状家族统一 `{error:{code,message}}`）
+## API (unified error-shape family `{error:{code,message}}`)
 
-| 端点 | 说明 |
+| Endpoint | Description |
 | --- | --- |
-| `GET /api/health` | `{"ok":true,"mode":"digital-twin"}`（家族探活契约） |
-| `GET /api/state` | 实时快照 `{tick, stations:[{id,name,state,metrics:{load,temp}}]}`，`no-store`（轮询面禁缓存） |
-| `GET /api/scenario` | twin.json 校验后全文（不挂 response schema——fast-json-stringify 裸 object 展平丢字段，无 schema 即原样序列化全文保真） |
+| `GET /api/health` | `{"ok":true,"mode":"digital-twin"}` (family liveness contract) |
+| `GET /api/state` | Live snapshot `{tick, stations:[{id,name,state,metrics:{load,temp}}]}`, `no-store` (no caching on the polling surface) |
+| `GET /api/scenario` | Full twin.json after validation (no response schema attached — fast-json-stringify flattens bare objects and drops fields; without a schema the full text is serialized as-is for fidelity) |
 
-未知路由 404 与框架默认错误一律归一家族形状（状态码保真）；契约漂移的真正护栏是
-routes-twin.test.ts / health.test.ts 的深等断言，勿只信 schema。
+Unknown-route 404s and framework default errors are all normalized to the family shape (status codes preserved); the real guard
+against contract drift is the deep-equality assertions in routes-twin.test.ts / health.test.ts — do not rely on schemas alone.
 
-## 常用命令
+## Common Commands
 
 ```bash
-# 仓根 workspaces 单锁（npm ci 在仓根一次装，各面经 -w 过滤跑命令）
+# Repo-root workspaces single lock (npm ci installs once at the repo root; each surface runs commands via -w filters)
 npm ci
 
-# 前端（frontend/）
-npm run dev        # vite dev server，端口 5810
+# Frontend (frontend/)
+npm run dev        # vite dev server, port 5810
 npm run build      # tsc && vite build
-npm test           # vitest run（只测纯逻辑 + jsdom DOM，WebGL 场景不写假测试）
+npm test           # vitest run (pure logic + jsdom DOM only; no fake tests for WebGL scenes)
 
-# 后端（backend/）
+# Backend (backend/)
 npm run typecheck  # tsc --noEmit
 npm test           # vitest run
 
-# dev 双起（后端 api 8810 + 前端 vite 5810，两个终端各一）
-# 后端起服（APP_PORT 必填，fail-fast 禁兜底）——PowerShell：
+# dev dual launch (backend api 8810 + frontend vite 5810, one per terminal)
+# backend server start (APP_PORT required, fail-fast, no fallback) — PowerShell:
 $env:APP_PORT='8810'; npm run dev   # tsx watch src/server.ts
-# bash 两形（backend/ 内直跑，或仓根 workspace 形）：
+# bash, two forms (run inside backend/, or the repo-root workspace form):
 APP_PORT=8810 npm run dev
 APP_PORT=8810 npm run dev:api
-# 前端（frontend/，或仓根 npm run dev:web）：
+# frontend (frontend/, or repo-root npm run dev:web):
 npm run dev
 ```
 
-## 探活命令
+## Liveness Checks
 
 ```bash
-# dev（api 8810 起后）
+# dev (after api 8810 is up)
 curl http://127.0.0.1:8810/api/health
 # → {"ok":true,"mode":"digital-twin"}
 
-# prod（tag push 上线后）
+# prod (after going live on tag push)
 curl https://wtwin.xiangru.uk/api/health
-# → {"ok":true,"mode":"digital-twin"}；web 探活 = https://wtwin.xiangru.uk/ 返回 200
+# → {"ok":true,"mode":"digital-twin"}; web liveness = https://wtwin.xiangru.uk/ returns 200
 ```
 
-## 部署（prod：tag push → 双容器）
+## Deployment (prod: tag push → dual containers)
 
-- 部署五件套：`backend/Dockerfile`、`frontend/Dockerfile`、`.github/workflows/ci.yml`、
-  `deploy/w3d-digital-twin.sh`、`deploy/nginx-vps.conf.example`
-- tag push（规约 `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`，禁 `git push --tags`）→ CI build & push 双镜像
-  `w3d-digital-twin-api` / `w3d-digital-twin-web` → VPS 拉起容器 → 探活各 120s
-- prod 形态：web 静态容器（容器内 :80 → host 5317）+ api 容器（tsx 直跑 TS，`APP_PORT`=5417，
-  host=container 单层），nginx vhost `wtwin.xiangru.uk` 一域双 upstream
-  （`/` → web，`/api/` → api）
-- env-file **单键**：`APP_PORT=5417`（本仓纯确定性模拟，无 LLM 四键——区别于 asset-qc
-  的五键）；无 secret 依赖，GitHub Secrets 五件（家族五件同源，无 `LLM_API_KEY`）
-- 无数据卷（孪生权威数据 twin.json 已烘焙进 api 镜像）
+- Deployment five-piece set: `backend/Dockerfile`, `frontend/Dockerfile`, `.github/workflows/ci.yml`,
+  `deploy/w3d-digital-twin.sh`, `deploy/nginx-vps.conf.example`
+- tag push (convention `v<MAJOR>.<MINOR>.<PATCH>-<YYYYMMDD>`, no `git push --tags`) → CI builds and pushes dual images
+  `w3d-digital-twin-api` / `w3d-digital-twin-web` → the VPS pulls up the containers → liveness checks, 120s each
+- prod shape: web static container (container :80 → host 5317) + api container (TS run directly via tsx, `APP_PORT`=5417,
+  host=container single layer); nginx vhost `wtwin.xiangru.uk` with one domain and dual upstreams
+  (`/` → web, `/api/` → api)
+- env-file **single key**: `APP_PORT=5417` (this repo is pure deterministic simulation, no LLM four keys — unlike asset-qc's
+  five keys); no secret dependencies, GitHub Secrets five items (family five shared as-is, no `LLM_API_KEY`)
+- No data volume (the twin's authoritative data twin.json is baked into the api image)
 
-## 上线验收清单（联调，dev api 8810 + vite 5810 同起）
+## Launch Acceptance Checklist (joint debugging: dev api 8810 + vite 5810 running together)
 
-1. **数据接入**（轮询快照比对 seed 重放）：起服后前端状态行显示 `tick N · 轮询中`
-   且每 2s 递进；`curl http://127.0.0.1:8810/api/state` 记下 tick T 的各工位
-   metrics，停服重启（bootAt 重置 tick 归零）后再记同序号 tick 的快照——同 seed
-   同 tick 两次快照逐工位 metrics 完全一致（纯函数于 (seed, tick) 重放性质）。
-   情节钉核验：连续观察 ≤201 tick（≈7 分钟），告警列表必现非空（warn 或 alarm 行）。
-2. **着色正确性**（四态着色目检 + scenario 表对照）：打开页面对照
-   `backend/data/twin.json` 的 `stateColors` 四色表目检 3D 工位基色——running
-   `#2e7d32`（绿）/ idle `#9e9e9e`（灰）/ warn `#f9a825`（暖黄）/ alarm `#c62828`
-   （红）；面板告警行集合与 3D 亮色工位一一对应（alarm 行在上 warn 行在下）。
-3. **告警联动**（告警行点击 + 自动推镜 + 高亮分级）：①点面板告警行 → 相机阻尼推至
-   该工位；②新 alarm 工位首次出现自动推镜，且幂等——清警复警不二次推镜；③高亮
-   分级目检：warn 暖黄低亮（uEdgeBoost=edgeBoost×0.6）、alarm 红高亮（×1.0），
-   扫描环随 `fx.scanSpeed` 上移；④告警消退后工位回落中性基色，无警色扫描带残留
-   （clearGrade 全回落——面板已清 3D 还在闪=两面说谎）。
-4. **性能**（FPS 计读数阈值，ch23 瓶颈分析口径）：面板 FPS 计（1s 窗口均值）连续
-   操作（总览⇄聚焦推镜 + 轮询刷色同跑）读数 ≥30 FPS；低于阈值按 ch23 瓶颈分析
-   口径定位（先查后处理链分辨率/pixelRatio，再查 draw call 合批），调优只动
-   GLSL 手感常量与 fx 参数，不动契约面。
+1. **Data ingestion** (polling snapshot comparison, seed replay): after startup the frontend status line shows `tick N · polling`
+   and advances every 2s; `curl http://127.0.0.1:8810/api/state` to note each station's metrics at tick T, restart the server
+   (bootAt resets, tick returns to zero), then note the snapshot at the same tick number again — with the same seed and the same
+   tick, the two snapshots match station by station exactly (replay property of a pure function of (seed, tick)).
+   Scenario-pin verification: continuous observation for ≤201 ticks (about 7 minutes) — the alarm list must show non-empty
+   (a warn or alarm row).
+2. **Coloring correctness** (four-state coloring visual check + scenario table cross-check): open the page and visually check the
+   3D stations' base colors against the `stateColors` four-color table in `backend/data/twin.json` — running `#2e7d32` (green) /
+   idle `#9e9e9e` (gray) / warn `#f9a825` (warm yellow) / alarm `#c62828` (red); the panel's alarm-row set corresponds one-to-one
+   with the 3D lit stations (alarm rows above, warn rows below).
+3. **Alarm linkage** (alarm-row click + automatic camera push + highlight grading): (1) click a panel alarm row → the camera damps
+   toward that station; (2) a new alarm station automatically pushes the camera on first appearance, idempotently — clear-then-re-alarm
+   does not push again; (3) highlight grading visual check: warn warm-yellow low glow (uEdgeBoost=edgeBoost×0.6), alarm red high glow
+   (×1.0), scan ring moves upward per `fx.scanSpeed`; (4) after an alarm fades the station falls back to its neutral base color,
+   with no leftover alarm-colored scan band (clearGrade falls back fully — the panel cleared but the 3D still flashing = the two
+   surfaces are lying).
+4. **Performance** (FPS meter threshold, per ch23 bottleneck analysis): with continuous operation (overview⇄focus camera pushes +
+   polling recoloring running together), the panel's FPS meter (1s window average) reads ≥30 FPS; below the threshold, locate the
+   bottleneck per the ch23 analysis (post-processing chain resolution/pixelRatio first, then draw-call batching), and tune only
+   GLSL feel constants and fx parameters — never contract surfaces.
 
-## 书稿回写口径
+## Manuscript Write-Back Policy
 
-书稿 ch28 称孪生数据「由确定性种子驱动，可重放」——本仓 `backend/src/twin/simulator.ts`
-即该模拟器的案例仓先行版：mulberry32 单源、纯函数于 (seed, tick)、双拍逐位一致
-（回归测试在案）。书稿付印前如模拟器形态调整，以本仓实现为准回写。
+The manuscript's ch28 says the twin data is "driven by a deterministic seed and replayable" — this repo's `backend/src/twin/simulator.ts`
+is the case-repo forerunner of that simulator: single-source mulberry32, pure function of (seed, tick), double runs bit-identical
+(regression test on record). If the simulator's shape changes before the manuscript goes to print, write back based on this repo's implementation.
 
-## 纪律
+## Discipline
 
-确定性硬契约（模拟面禁 `Math.random()`/`Date.now()`，同 seed 同 tick 同快照）、
-数值唯一权威归 `backend/data/twin.json`（代码零二次定义，判定链路零字面量）、
-版本锁定（`version-lock.json` 为仓内真源，精确三段无 `^`/`~`）、npm 一律 npmmirror、
-`APP_PORT` fail-fast 禁兜底（唯一 env 键）、TDD、零伪代码——全量铁律见 `CLAUDE.md`。
-
-## 配套书籍及章节映射
-
-> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
-
-### 书一《Web 3D 资产工程：Three.js × Blender 全链管线》（卷五）
-
-- 书稿定位：xr-know-023，第 28 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.1.1-20261210`（registry 冻结 tag，代码以此为准）
-
-| 章 | 章题 | 对应源文件 |
-| :--- | :--- | :--- |
-| 28 | 案例四 轻量数字孪生台 | `backend/src/twin/types.ts` + `backend/src/twin/config.ts` + `backend/src/twin/simulator.ts` + `backend/src/routes/twin.ts` + `frontend/src/api/twinClient.ts` + `frontend/src/scene/sceneBuilder.ts` + `frontend/src/scene/colorMap.ts` + `frontend/src/render/cameraRig.ts` + `frontend/src/render/fx.ts` + `frontend/src/render/composer.ts` + `frontend/src/ui/twinGuard.ts` + `frontend/src/ui/twinPanel.ts` + `frontend/src/main.ts` + `frontend/src/style.css` |
-
+Hard determinism contract (no `Math.random()`/`Date.now()` on the simulation surface; same seed + same tick = same snapshot),
+the single numeric authority belongs to `backend/data/twin.json` (zero redefinition in code, zero literals in the grading chain),
+version locking (`version-lock.json` is the in-repo source of truth, exact three segments, no `^`/`~`), npm always via npmmirror,
+`APP_PORT` fail-fast with no fallback (the only env key), TDD, zero pseudocode — the full iron rules are in `CLAUDE.md`.
