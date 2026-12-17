@@ -1,0 +1,652 @@
+{
+  "_schema": "code-suite-handoff v1",
+  "_note": "fn→文件映射由人工实读代码产出并经脚本机械校验（fn_id 在功能树内、文件在该 tag 的 git 树内）。测试门=vitest run + tsc 双端全绿（冻结时已验）；README 四语化 docs-only 提交后补功能树重打 tag（2026-12-10）。",
+  "project": "w3d-digital-twin",
+  "tag": "v0.1.1-20261210",
+  "stack": "vanilla-ts-three-frontend + node-fastify-backend",
+  "gate_proof": {
+    "tag": "v0.1.1-20261210",
+    "checked_at": "2026-12-09T16:38:33+00:00",
+    "verified": true,
+    "all_green": true,
+    "method": "vitest run + tsc 双端全绿（冻结时已验）；README 四语化 docs-only 提交后补功能树重打 tag（2026-12-10）",
+    "gate_command": "D:\\qiand-life\\1-projects\\xr-code-suite\\scripts\\export_handoff_family.py"
+  },
+  "function_tree": [
+    {
+      "fn_id": "M00",
+      "name": "服务壳与探活",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01",
+      "name": "孪生数据面",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02",
+      "name": "前端数据接入",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03",
+      "name": "3D 孪生场景",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04",
+      "name": "相机推镜",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05",
+      "name": "告警特效与后处理",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06",
+      "name": "轮询守卫与面板总装",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01",
+      "name": "服务装配与启动壳",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F02",
+      "name": "健康探活接口",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I01",
+      "name": "端口 fail-fast 解析",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I02",
+      "name": "错误形状归一",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I03",
+      "name": "数据启动期装配",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F01.I04",
+      "name": "启动入口",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M00.F02.I01",
+      "name": "探活端点",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01",
+      "name": "孪生配置装载与校验",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02",
+      "name": "tick 模拟器",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F03",
+      "name": "孪生读面接口",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01.I01",
+      "name": "类型面与封闭集",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01.I02",
+      "name": "结构校验",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F01.I03",
+      "name": "语义校验",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02.I01",
+      "name": "确定性随机内核",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02.I02",
+      "name": "工位稳态参数抽取",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02.I03",
+      "name": "tick 状态产出与分级",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F02.I04",
+      "name": "墙钟 tick 换算",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F03.I01",
+      "name": "实时快照接口",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M01.F03.I02",
+      "name": "场景全文接口",
+      "type": "接口",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F01",
+      "name": "孪生读面客户端",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F01.I01",
+      "name": "类型镜像与端点",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M02.F01.I02",
+      "name": "错误三层归一",
+      "type": "服务层",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01",
+      "name": "工位程序化拼装",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F02",
+      "name": "状态着色",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01.I01",
+      "name": "NodeFactory 抽象",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F01.I02",
+      "name": "buildStations 建组",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F02.I01",
+      "name": "状态色纯映射",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M03.F02.I02",
+      "name": "快照刷色",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01",
+      "name": "取景与阻尼推镜",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01.I01",
+      "name": "五步取景纯函数",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M04.F01.I02",
+      "name": "阻尼推镜台",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01",
+      "name": "边缘高亮分级特效",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02",
+      "name": "后处理链装配",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01.I01",
+      "name": "边缘高亮材质",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01.I02",
+      "name": "分级落色与清警回落",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F01.I03",
+      "name": "扫描时钟",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I01",
+      "name": "正典链装配",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M05.F02.I02",
+      "name": "链序运行时断言",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01",
+      "name": "轮询双守卫",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02",
+      "name": "2D 告警面板",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F03",
+      "name": "总装与交互",
+      "type": "功能",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01.I01",
+      "name": "世代序号守卫",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F01.I02",
+      "name": "轮询台",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02.I01",
+      "name": "面板 DOM 层",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02.I02",
+      "name": "FPS 计",
+      "type": "引擎",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F02.I03",
+      "name": "面板布局面",
+      "type": "页面",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F03.I01",
+      "name": "bootOnce 装配线",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F03.I02",
+      "name": "点选与告警推镜",
+      "type": "组件",
+      "status": "已上线"
+    },
+    {
+      "fn_id": "M06.F03.I03",
+      "name": "渲染循环与自适应",
+      "type": "组件",
+      "status": "已上线"
+    }
+  ],
+  "trace": [],
+  "source_index": [
+    {
+      "fn_id": "M00.F01",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I01",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I02",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I03",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F01.I04",
+      "source_paths": [
+        "backend/src/server.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F02",
+      "source_paths": [
+        "backend/src/routes/health.ts"
+      ]
+    },
+    {
+      "fn_id": "M00.F02.I01",
+      "source_paths": [
+        "backend/src/routes/health.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F01",
+      "source_paths": [
+        "backend/src/twin/types.ts",
+        "backend/src/twin/config.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F01.I01",
+      "source_paths": [
+        "backend/src/twin/types.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F01.I02",
+      "source_paths": [
+        "backend/src/twin/config.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F01.I03",
+      "source_paths": [
+        "backend/src/twin/config.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02",
+      "source_paths": [
+        "backend/src/twin/simulator.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02.I01",
+      "source_paths": [
+        "backend/src/twin/simulator.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02.I02",
+      "source_paths": [
+        "backend/src/twin/simulator.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02.I03",
+      "source_paths": [
+        "backend/src/twin/simulator.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F02.I04",
+      "source_paths": [
+        "backend/src/twin/simulator.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F03",
+      "source_paths": [
+        "backend/src/routes/twin.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F03.I01",
+      "source_paths": [
+        "backend/src/routes/twin.ts"
+      ]
+    },
+    {
+      "fn_id": "M01.F03.I02",
+      "source_paths": [
+        "backend/src/routes/twin.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F01",
+      "source_paths": [
+        "frontend/src/api/twinClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F01.I01",
+      "source_paths": [
+        "frontend/src/api/twinClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M02.F01.I02",
+      "source_paths": [
+        "frontend/src/api/twinClient.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01",
+      "source_paths": [
+        "frontend/src/scene/sceneBuilder.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01.I01",
+      "source_paths": [
+        "frontend/src/scene/sceneBuilder.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F01.I02",
+      "source_paths": [
+        "frontend/src/scene/sceneBuilder.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F02",
+      "source_paths": [
+        "frontend/src/scene/colorMap.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F02.I01",
+      "source_paths": [
+        "frontend/src/scene/colorMap.ts"
+      ]
+    },
+    {
+      "fn_id": "M03.F02.I02",
+      "source_paths": [
+        "frontend/src/scene/colorMap.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01",
+      "source_paths": [
+        "frontend/src/render/cameraRig.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01.I01",
+      "source_paths": [
+        "frontend/src/render/cameraRig.ts"
+      ]
+    },
+    {
+      "fn_id": "M04.F01.I02",
+      "source_paths": [
+        "frontend/src/render/cameraRig.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01",
+      "source_paths": [
+        "frontend/src/render/fx.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01.I01",
+      "source_paths": [
+        "frontend/src/render/fx.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01.I02",
+      "source_paths": [
+        "frontend/src/render/fx.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F01.I03",
+      "source_paths": [
+        "frontend/src/render/fx.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02",
+      "source_paths": [
+        "frontend/src/render/composer.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I01",
+      "source_paths": [
+        "frontend/src/render/composer.ts"
+      ]
+    },
+    {
+      "fn_id": "M05.F02.I02",
+      "source_paths": [
+        "frontend/src/render/composer.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F01",
+      "source_paths": [
+        "frontend/src/ui/twinGuard.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F01.I01",
+      "source_paths": [
+        "frontend/src/ui/twinGuard.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F01.I02",
+      "source_paths": [
+        "frontend/src/ui/twinGuard.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F02",
+      "source_paths": [
+        "frontend/src/ui/twinPanel.ts",
+        "frontend/src/style.css"
+      ]
+    },
+    {
+      "fn_id": "M06.F02.I01",
+      "source_paths": [
+        "frontend/src/ui/twinPanel.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F02.I02",
+      "source_paths": [
+        "frontend/src/ui/twinPanel.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F02.I03",
+      "source_paths": [
+        "frontend/src/style.css"
+      ]
+    },
+    {
+      "fn_id": "M06.F03",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F03.I01",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F03.I02",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "fn_id": "M06.F03.I03",
+      "source_paths": [
+        "frontend/src/main.ts"
+      ]
+    }
+  ]
+}
